@@ -1,0 +1,254 @@
+<!doctype html>
+<html lang="tr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>OTIF Operasyon Dashboard</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <main class="container">
+      <header class="header">
+        <div>
+          <h1>OTIF Operasyon Dashboard</h1>
+          <p>
+            OTIF performansı, bullwhip (arz karşılama), depo ve müşteri bazlı kırılımlar,
+            kök neden analizi ve ürün/müşteri detay ekranları.
+          </p>
+        </div>
+        <span class="badge">Canlı Operasyon Görünümü</span>
+      </header>
+
+      <nav class="tabs" aria-label="Dashboard ekranları">
+        <button class="tab active" data-target="overviewScreen">Genel Ekran</button>
+        <button class="tab" data-target="productScreen">Ürün Özel Ekranı</button>
+        <button class="tab" data-target="customerScreen">Müşteri Filtreleme</button>
+      </nav>
+
+      <section id="overviewScreen" class="screen active" aria-label="Genel OTIF ekranı">
+        <section class="kpi-grid" aria-label="Ana KPI kartları">
+          <article class="kpi-card accent-green">
+            <h2>Genel OTIF Oranı</h2>
+            <p class="kpi-value" id="otifValue">0%</p>
+            <small>Zamanında + eksiksiz sevk edilen sipariş oranı</small>
+          </article>
+          <article class="kpi-card">
+            <h2>Zamanında Teslimat</h2>
+            <p class="kpi-value" id="onTimeValue">0%</p>
+            <small>Teslim tarihi planlanan tarihle uyumlu sipariş oranı</small>
+          </article>
+          <article class="kpi-card">
+            <h2>Eksiksiz Sevkiyat</h2>
+            <p class="kpi-value" id="inFullValue">0%</p>
+            <small>Sevk miktarı planlanan miktarı karşılayan sipariş oranı</small>
+          </article>
+          <article class="kpi-card">
+            <h2>Bullwhip (Arz Karşılama)</h2>
+            <p class="kpi-value" id="supplyMatchValue">0%</p>
+            <small>Toplam sevk / toplam planlanan miktar</small>
+          </article>
+        </section>
+
+        <section class="panel-grid">
+          <article class="panel">
+            <div class="panel-title-row">
+              <h3>Bullwhip Trendi (Arz Karşılama)</h3>
+              <span class="hint">Haftalık</span>
+            </div>
+            <div id="bullwhipChart" class="bar-chart" aria-label="Bullwhip grafiği"></div>
+          </article>
+
+          <article class="panel">
+            <div class="panel-title-row">
+              <h3>Depo Bazlı OTIF</h3>
+              <span class="hint">1100 Ana Depo + 6 Yan Depo</span>
+            </div>
+            <div id="warehouseCards" class="warehouse-grid"></div>
+          </article>
+        </section>
+
+        <section class="panel-grid">
+          <article class="panel">
+            <div class="panel-title-row">
+              <h3>Müşteri Bazlı OTIF</h3>
+              <span class="hint">Önceliklendirme için düşükten yükseğe</span>
+            </div>
+            <div class="table-wrapper">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Müşteri</th>
+                    <th>Toplam Sipariş</th>
+                    <th>OTIF</th>
+                    <th>Seviye</th>
+                  </tr>
+                </thead>
+                <tbody id="customerBody"></tbody>
+              </table>
+            </div>
+          </article>
+
+          <article class="panel">
+            <div class="panel-title-row">
+              <h3>Kök Neden ve Aksiyonlar</h3>
+              <span class="hint">Düşük OTIF ürünleri</span>
+            </div>
+            <ul id="rootCauseList" class="root-cause-list"></ul>
+          </article>
+        </section>
+
+        <section class="panel">
+          <div class="panel-title-row">
+            <h3>Sipariş Detayları</h3>
+            <div class="legend">
+              <span><i class="dot ok"></i>OTIF Uygun</span>
+              <span><i class="dot warn"></i>İyileştirme Gerekli</span>
+            </div>
+          </div>
+          <div class="table-wrapper">
+            <table>
+              <thead>
+                <tr>
+                  <th>Ürün Adı</th>
+                  <th>Sipariş Kodu</th>
+                  <th>Müşteri Adı</th>
+                  <th>Teslim Tarihi</th>
+                  <th>Planlanan Tarih</th>
+                  <th>Sevk Miktarı</th>
+                  <th>Planlanan Miktar</th>
+                  <th>Depo Yeri</th>
+                  <th>Üretim Yeri</th>
+                  <th>Durum</th>
+                </tr>
+              </thead>
+              <tbody id="ordersBody"></tbody>
+            </table>
+          </div>
+        </section>
+      </section>
+
+      <section id="productScreen" class="screen" aria-label="Ürün özel analiz ekranı">
+        <section class="panel">
+          <div class="panel-title-row">
+            <h3>Ürün Seçimi ve Performans Özeti</h3>
+          </div>
+          <div class="product-controls">
+            <label for="productSelect">Ürün:</label>
+            <select id="productSelect"></select>
+          </div>
+          <div class="kpi-grid product-kpis">
+            <article class="kpi-card">
+              <h2>Ürün OTIF</h2>
+              <p class="kpi-value" id="productOtif">0%</p>
+            </article>
+            <article class="kpi-card">
+              <h2>Ürün Zamanında</h2>
+              <p class="kpi-value" id="productOnTime">0%</p>
+            </article>
+            <article class="kpi-card">
+              <h2>Ürün Eksiksiz</h2>
+              <p class="kpi-value" id="productInFull">0%</p>
+            </article>
+            <article class="kpi-card">
+              <h2>Ürün Arz Karşılama</h2>
+              <p class="kpi-value" id="productSupply">0%</p>
+            </article>
+          </div>
+        </section>
+
+        <section class="panel-grid">
+          <article class="panel">
+            <div class="panel-title-row">
+              <h3>Ürün Sipariş Hareketleri</h3>
+            </div>
+            <div class="table-wrapper">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Sipariş Kodu</th>
+                    <th>Müşteri</th>
+                    <th>Planlanan</th>
+                    <th>Sevk</th>
+                    <th>Teslim / Plan</th>
+                    <th>Durum</th>
+                  </tr>
+                </thead>
+                <tbody id="productOrdersBody"></tbody>
+              </table>
+            </div>
+          </article>
+
+          <article class="panel">
+            <div class="panel-title-row">
+              <h3>Ürün Kök Neden & Aksiyon</h3>
+            </div>
+            <div id="productRootCause" class="product-root"></div>
+          </article>
+        </section>
+      </section>
+
+      <section id="customerScreen" class="screen" aria-label="Müşteri bazlı filtreleme ekranı">
+        <section class="panel">
+          <div class="panel-title-row">
+            <h3>Müşteri Bazlı Filtreleme</h3>
+            <span class="hint">GK (Geleneksel Kanal), A101, BİM, ŞOK, MİGROS</span>
+          </div>
+          <div class="customer-filters">
+            <label for="customerSelect">Müşteri</label>
+            <select id="customerSelect"></select>
+          </div>
+          <div class="kpi-grid product-kpis">
+            <article class="kpi-card">
+              <h2>Müşteri OTIF</h2>
+              <p class="kpi-value" id="customerOtif">0%</p>
+            </article>
+            <article class="kpi-card">
+              <h2>Müşteri Zamanında</h2>
+              <p class="kpi-value" id="customerOnTime">0%</p>
+            </article>
+            <article class="kpi-card">
+              <h2>Müşteri Eksiksiz</h2>
+              <p class="kpi-value" id="customerInFull">0%</p>
+            </article>
+            <article class="kpi-card">
+              <h2>Müşteri Arz Karşılama</h2>
+              <p class="kpi-value" id="customerSupply">0%</p>
+            </article>
+          </div>
+        </section>
+
+        <section class="panel-grid">
+          <article class="panel">
+            <div class="panel-title-row">
+              <h3>Seçili Müşteri Siparişleri</h3>
+            </div>
+            <div class="table-wrapper">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Sipariş Kodu</th>
+                    <th>Ürün</th>
+                    <th>Planlanan / Sevk</th>
+                    <th>Teslim / Plan</th>
+                    <th>Depo</th>
+                    <th>Durum</th>
+                  </tr>
+                </thead>
+                <tbody id="customerOrdersBody"></tbody>
+              </table>
+            </div>
+          </article>
+
+          <article class="panel">
+            <div class="panel-title-row">
+              <h3>Müşteri Odaklı Kök Neden & Aksiyon</h3>
+            </div>
+            <div id="customerRootCause" class="product-root"></div>
+          </article>
+        </section>
+      </section>
+    </main>
+
+    <script src="script.js"></script>
+  </body>
+</html>
